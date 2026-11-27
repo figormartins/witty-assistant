@@ -1,0 +1,10 @@
+/build/
+/.impeccable/
+/node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store

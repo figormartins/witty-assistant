@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#254d39">
+  <title>Witty Assistant · Seu próximo lance</title>
+  <link rel="icon" href="/assets/white.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="foliage foliage-left" aria-hidden="true"></div>
+  <div class="foliage foliage-right" aria-hidden="true"></div>
+  <main class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="/" aria-label="Witty Assistant, início">
+        <span class="brand-mark"><img src="/assets/white.svg" alt=""><img src="/assets/purple.svg" alt=""></span>
+        <span><strong>Witty <em>Assistant</em></strong><small>Seu próximo lance, bem pensado.</small></span>
+      </a>
+      <nav class="mode-tabs" aria-label="Modo de simulação">
+        <button type="button" data-mode="analyze" aria-pressed="true">Analisar</button>
+        <button type="button" data-mode="train" aria-pressed="false">Treinar</button>
+      </nav>
+      <button type="button" id="new-game" class="button button-cream">Nova partida <span aria-hidden="true">＋</span></button>
+    </header>
+
+    <section class="workspace-heading" aria-labelledby="screen-title">
+      <div><p class="eyebrow">WITTY CHALLENGE</p><h1 id="screen-title">Cada jogada abre um caminho.</h1></div>
+      <button class="rule-chip" type="button" id="rules-button"><span aria-hidden="true">✧</span> <span id="rule-name">Regra por contagem</span> <span aria-hidden="true">ⓘ</span></button>
+    </section>
+
+    <div class="workspace">
+      <section class="arena" aria-label="Tabuleiro e reservas">
+        <div class="arena-heading">
+          <span class="turn-pill" id="turn-label">Pretas jogam</span>
+          <div class="color-choice" role="group" aria-label="Sua cor">
+            <span class="color-choice-label">Sua cor</span>
+            <div class="color-buttons">
+              <button type="button" id="choose-white" data-user-color="white" aria-pressed="true"><img src="/assets/white.svg" alt="">Brancas</button>
+              <button type="button" id="choose-purple" data-user-color="purple" aria-pressed="false"><img src="/assets/purple.svg" alt="">Pretas</button>
+            </div>
+          </div>
+          <span class="game-note" id="game-note">As pretas sempre começam.</span>
+        </div>
+        <div class="game-layout">
+          <section id="white-reserve" class="reserve white-reserve" aria-label="Reserva das brancas"></section>
+          <div class="board-area">
+            <div class="tray">
+              <div class="tray-inner"><div id="board" class="board" role="group" aria-label="Tabuleiro de nove casas"></div></div>
+              <span class="tray-knot" aria-hidden="true">✦</span>
+            </div>
+            <p id="board-hint" class="board-hint" role="status" aria-live="polite" aria-atomic="true">Arraste um ovo até uma casa, ou selecione e toque.</p>
+          </div>
+          <section id="purple-reserve" class="reserve purple-reserve" aria-label="Reserva das pretas"></section>
+        </div>
+        <div class="board-toolbar">
+          <button type="button" id="edit-position" class="button button-subtle"><span aria-hidden="true">✎</span> Montar posição</button>
+          <div class="history-controls">
+            <button type="button" id="undo" class="button button-icon" aria-label="Desfazer" title="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M3 10h11a7 7 0 0 1 7 7v2"/></svg></button>
+            <button type="button" id="redo" class="button button-icon" aria-label="Refazer" title="Refazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 5 5-5 5m5-5H10a7 7 0 0 0-7 7v2"/></svg></button>
+          </div>
+          <span id="move-count" class="move-count">0 jogadas</span>
+        </div>
+        <section class="history-strip" aria-label="Histórico da partida"><span class="history-title">O caminho até aqui</span><ol id="history"></ol></section>
+      </section>
+
+      <aside class="insight-panel" aria-label="Sugestões e análise">
+        <div class="insight-heading"><span class="insight-star" aria-hidden="true">✧</span><h2>Uma boa próxima jogada</h2></div>
+        <div id="analysis" aria-live="polite" aria-atomic="true"></div>
+      </aside>
+    </div>
+    <footer class="app-footer"><span>Feito para pensar junto com você.</span><span id="connection-status">Análise local · sem conexão com o jogo</span></footer>
+  </main>
+
+  <dialog id="setup-dialog" class="dialog">
+    <form id="setup-form">
+      <div class="dialog-heading"><div><p class="eyebrow">UM NOVO CAMINHO</p><h2>Prepare sua partida</h2></div><button type="button" class="close-button" data-close="setup-dialog" aria-label="Fechar">×</button></div>
+      <label>Sua cor<select name="userColor"><option value="white">Brancas · auréola</option><option value="purple">Pretas · chifres</option></select></label>
+      <p class="opening-note">As pretas sempre começam.</p>
+      <details class="advanced"><summary>Regras avançadas</summary><label>Quando não houver jogada<select name="blocked"><option value="count">Encerrar por contagem</option><option value="pass">Passar a vez · hipótese histórica</option></select></label><p>O padrão segue o guia atual. A opção de passagem permite testar uma interpretação antiga, ainda sem confirmação para este evento.</p></details>
+      <p class="dialog-note">Começar uma partida limpa o tabuleiro e o histórico atual.</p>
+      <button class="button button-primary button-wide" type="submit">Começar partida</button>
+    </form>
+  </dialog>
+
+  <dialog id="rules-dialog" class="dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">COMO FUNCIONA</p><h2>Pequenas regras, grandes jogadas.</h2></div><button type="button" class="close-button" data-close="rules-dialog" aria-label="Fechar">×</button></div>
+    <ul class="rules-list"><li>As pretas sempre começam.</li><li>Cada cor tem 3 pequenas, 3 médias e 2 grandes.</li><li>Uma peça maior pode cobrir uma menor do adversário. Peças próprias ou do mesmo tamanho não podem ser cobertas.</li><li>A grande não pode abrir a partida no centro.</li><li>O primeiro alinhamento de três peças visíveis vence.</li><li>No perfil padrão, a ausência de jogada encerra por contagem. Quantidades iguais empatam.</li></ul>
+    <p class="dialog-note">As sugestões consideram a melhor resposta adversária e o perfil escolhido. “Vitória forçada” exige continuar jogando corretamente. Bloqueio e empate seguem um guia comunitário; alguns detalhes ainda precisam de confirmação no cliente.</p>
+    <button type="button" class="button button-primary button-wide" data-close="rules-dialog">Voltar ao tabuleiro</button>
+  </dialog>
+</body>
+</html>
