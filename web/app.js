@@ -1,5 +1,6 @@
 import { COLORS, other, colorOf, sizeOf, clone, newSession, current,
-  applyMove, append, undoIndex, redoIndex, userValue, winningCells, restoreSession, changeUserColor } from '/game.mjs';
+  applyMove, append, undoIndex, redoIndex, userValue, winningCells, restoreSession, changeUserColor } from './game.mjs';
+import { analyze, analysisLabel } from './analyzer-client.mjs';
 
 const $ = selector => document.querySelector(selector);
 const names = { white: 'Brancas', purple: 'Pretas' };
@@ -8,7 +9,7 @@ const sizes = ['', 'Pequena', 'Média', 'Grande'];
 const letters = ['', 'P', 'M', 'G'];
 const storageKey = 'witty-assistant-session-v1';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-const image = (color, className = '') => `<img class="${className}" src="/assets/${color}.svg" alt="" draggable="false">`;
+const image = (color, className = '') => `<img class="${className}" src="./assets/${color}.svg" alt="" draggable="false">`;
 
 let session = newSession();
 try {
@@ -71,11 +72,8 @@ async function refresh({ saveDraft = false } = {}) {
   busy = true;
   render();
   try {
-    const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestedPosition), signal: abort.signal });
-    const body = await response.json();
+    const body = await analyze(requestedPosition, { signal: abort.signal });
     if (request !== sequence) return;
-    if (!response.ok) throw new Error(body.error || 'Não foi possível analisar a posição.');
     if (saveDraft) {
       session = { ...session, cursor: 0, history: [{ position: requestedPosition, action: null }] };
       draft = null;
@@ -90,7 +88,7 @@ async function refresh({ saveDraft = false } = {}) {
   } catch (failure) {
     if (failure.name === 'AbortError' || request !== sequence) return;
     busy = false;
-    error = failure instanceof TypeError ? 'A conexão local foi interrompida. Confira se a interface está aberta com make web e tente novamente.' : failure.message;
+    error = failure.message || 'Não foi possível analisar a posição. Tente novamente.';
     render();
   }
 }
@@ -532,5 +530,6 @@ $('#setup-form').addEventListener('submit', event => {
 });
 
 persist();
+$('#connection-status').textContent = analysisLabel;
 render();
 refresh();
