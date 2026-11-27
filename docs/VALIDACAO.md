@@ -1,8 +1,8 @@
-# Validação da interface — 25/11/2026
+# Validação da interface — atualização de 27/11/2026
 
 ## Testes executados
 
-- Resultado final: 10 regressões Python do motor e 22 testes Node.js de estado, API e saída JSON aprovados. `make test` reúne essas duas suítes (32 testes).
+- Resultado atual: 10 regressões Python e 30 testes Node.js aprovados em `make test`, mais 4 testes de WebAssembly em `make test-wasm` (**44 testes**). A versão original possuía 32 testes.
 - As regressões do motor incluem 192 posições finais verificadas contra uma implementação independente, todas as ações dessas posições e 6 encerramentos empatados.
 - A compilação usa C++17, `-O3 -Wall -Wextra`, sem avisos.
 
@@ -56,9 +56,27 @@ O arraste foi conferido em contextos isolados, sem alterar a partida aberta do u
 
 Não houve exceção JavaScript não tratada. Telas do gesto: [computador](evidence/drag-desktop.png) e [toque em tela estreita](evidence/drag-mobile.png). As entradas de toque e caneta foram simuladas pelo navegador; não foi usado um aparelho físico.
 
+### Versão estática e compatibilidade local — 27/11/2026
+
+Os 4 testes WebAssembly compararam o mesmo núcleo compilado para navegador e executável nativo: abertura, capturas, contagem final, empate, ambos os perfis de bloqueio, erros e 53 posições alcançáveis, incluindo todas as ações legais dessas posições. Os 8 testes novos do cliente verificam cancelamento real do worker, respostas antigas, reutilização após concluir uma análise, falha no carregamento e limites de inicialização e cálculo.
+
+Passaram 11 verificações no navegador, servindo somente arquivos estáticos sob `/witty-assistant/`:
+
+- HTML, imagens, módulos, worker e WebAssembly carregados pelo subcaminho, com as 26 ações da abertura.
+- Arraste, captura, desfazer, refazer, cache e restauração integral da sessão após recarregar.
+- Editor com reservas manuais e recuperação de posição inválida sem perder a edição.
+- Treino completo como pretas até a vitória e abertura automática única ao escolher brancas.
+- Nenhuma chamada à API nos fluxos estáticos.
+- Falha induzida no download do WebAssembly e recuperação por **Tentar novamente**.
+- Mudança de posição enquanto o motor carrega, descartando a inicialização antiga.
+- Arraste por eventos de toque do Chromium e formatos de 390 e 340 px sem rolagem horizontal.
+- Modo local preservado: interface usa a API nativa e não carrega WebAssembly.
+
+Não houve exceção JavaScript não tratada. O artefato do motor tem aproximadamente 184 KB de WebAssembly e 20 KB de carregador JavaScript, antes de compressão HTTP. O teste móvel usa emulação de entrada, não um aparelho físico. A captura principal foi atualizada com a versão de análise no navegador.
+
 ## Tempo de resposta
 
-Medição da API HTTP local, com uma instância nova do servidor, uma consulta sem cache e dez consultas repetidas por cenário:
+Medição histórica da API HTTP local em 25/11/2026, com uma instância nova do servidor, uma consulta sem cache e dez consultas repetidas por cenário:
 
 | Cenário | Primeira consulta | Mediana com cache | Máximo com cache |
 | --- | ---: | ---: | ---: |

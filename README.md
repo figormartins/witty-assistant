@@ -1,10 +1,18 @@
 # Witty Assistant
 
-Simulador local do **Witty Challenge**, de Ragnarok Origin Classic, para analisar posições, receber sugestões de jogadas e treinar contra o computador. A interface funciona no navegador e usa um motor C++ para calcular o resultado das continuações.
+Assistente para o **Witty Challenge**, de Ragnarok Origin Classic, para analisar posições, receber sugestões de jogadas e treinar contra o computador. O mesmo motor C++ funciona como WebAssembly no navegador ou como executável no modo local.
+
+## Acessar pelo navegador
+
+**[Abrir o Witty Assistant](https://figormartins.github.io/witty-assistant/)**
+
+A página pública calcula as sugestões no seu navegador. Basta abrir o link: não precisa instalar o projeto, iniciar um servidor ou criar uma conta. Para encerrar, feche a aba.
+
+A partida fica salva no armazenamento desse navegador e endereço. O histórico do modo local não é transferido automaticamente para o GitHub Pages. As instruções abaixo são opcionais, para quem deseja executar ou desenvolver o projeto no computador.
 
 ![Tela inicial do Witty Assistant, com tabuleiro, reservas de peças e sugestões de jogadas](docs/evidence/interface-desktop.png)
 
-## Requisitos
+## Requisitos para o modo local
 
 | Ferramenta | Uso |
 | --- | --- |
@@ -16,7 +24,7 @@ Simulador local do **Witty Challenge**, de Ragnarok Origin Classic, para analisa
 
 Não é necessário executar `npm install`. O projeto usa as bibliotecas nativas do Node.js, e os recursos da interface são locais.
 
-## Como iniciar
+## Como iniciar localmente
 
 Para baixar o projeto do GitHub e iniciar, abra um terminal e execute:
 
@@ -59,7 +67,7 @@ npm start
 
 `npm start` executa apenas o servidor; ele não compila o motor. Para o uso habitual, prefira `make web`, que reúne as duas etapas.
 
-## Como parar
+## Como parar o modo local
 
 1. Volte ao terminal em que executou `make web` ou `npm start`.
 2. Pressione **Ctrl+C** uma vez.
@@ -85,7 +93,7 @@ kill -TERM 12345
 
 Substitua `12345` pelo PID real. Se iniciou em outra porta, ajuste também o filtro do comando `ss`. O servidor trata esse sinal e encerra o atendimento. Não é necessário apagar arquivos ou executar `make clean` para parar.
 
-## Como reiniciar
+## Como reiniciar o modo local
 
 Pare com **Ctrl+C** e execute novamente, na mesma pasta:
 
@@ -129,6 +137,8 @@ witty-assistant/
   package.json
   server.mjs
   .gitignore
+  .github/workflows/pages.yml
+  scripts/build-static.mjs
   docs/
     PLANO.md
     REGRAS.md
@@ -139,20 +149,49 @@ witty-assistant/
       guide-2.png
       guide-3.png
   src/
+    solver.hpp
     witty_solver.cpp
+    wasm_bridge.cpp
   tests/
     regression.py
     game.test.mjs
     web.test.mjs
+    analyzer.test.mjs
+    wasm.check.mjs
   web/
     index.html
     app.js
     game.mjs
+    analysis-policy.mjs
+    analyzer-client.mjs
+    analyzer.worker.mjs
+    native-client.mjs
     styles.css
     assets/
       white.svg
       purple.svg
 ```
+
+## Gerar e publicar a versão estática
+
+Essa etapa é necessária somente para desenvolvimento. Instale e ative o **Emscripten 7.0.1** seguindo as [instruções oficiais do SDK](https://emscripten.org/docs/getting_started/downloads.html). Com `em++` disponível no terminal, execute:
+
+```bash
+make static
+make test-wasm
+```
+
+`make static` gera `dist/`, com HTML, estilos, imagens, módulos JavaScript, worker e o motor WebAssembly. `make test-wasm` compila o motor nativo, se necessário, e compara seus resultados com o motor do navegador. Os arquivos gerados em `dist/` não são versionados.
+
+Para conferir a versão estática no computador:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). Nesse modo, Python serve somente arquivos: as análises acontecem no navegador. Pare esse servidor de conferência com **Ctrl+C**.
+
+O [workflow do GitHub Pages](.github/workflows/pages.yml) executa os testes, instala o SDK com versão fixada, gera os arquivos e publica o site a cada push na `main`. Também é possível acioná-lo manualmente pela aba **Actions** do repositório. A publicação só acontece depois que os testes nativos e de WebAssembly passam; nenhuma chave precisa ser configurada no navegador.
 
 ## Motor pelo terminal
 
@@ -164,6 +203,8 @@ Os comandos abaixo são opcionais e devem ser executados na pasta do projeto.
 | `make web` | Compilar, se necessário, e iniciar a interface local. |
 | `make demo` | Consultar uma posição de exemplo no terminal e encerrar. |
 | `make test` | Executar os testes Python e Node.js. |
+| `make static` | Gerar o site estático; exige Emscripten 7.0.1. |
+| `make test-wasm` | Comparar a versão estática já compilada com o motor nativo. |
 | `make clean` | Remover o executável compilado; a próxima compilação o recria. Esse comando não para um servidor em execução. |
 
 Depois de compilar com `make`, consulte uma posição específica:
@@ -230,7 +271,9 @@ Para executar todos os testes automatizados:
 make test
 ```
 
-O comando compila o motor, se necessário, e executa 10 testes Python do motor e 22 testes Node.js da integração, API e estado da interface. As regressões do motor comparam 192 posições finais e todas as suas ações com uma implementação separada. A interface também foi conferida no navegador em computador e telas de 390 e 340 px, incluindo arraste, troca de cor, abertura preta, cancelamento de respostas pendentes e preservação de sessões antigas. Essa amostra não comprova a cobertura de toda a árvore do jogo.
+O comando compila o motor, se necessário, e executa **10 testes Python e 30 testes Node.js** da integração, API, estado da interface e controle do worker. Depois de gerar o site estático, `make test-wasm` acrescenta **4 testes**, totalizando **44 testes**. Eles comparam resultados e todas as ações de aberturas, capturas, encerramentos, empate, perfis de bloqueio e 53 posições alcançáveis geradas de forma determinística.
+
+As regressões Python comparam ainda 192 posições finais e todas as suas ações com uma implementação separada. A interface foi conferida em computador e telas de 390 e 340 px, incluindo a versão estática sob `/witty-assistant/`, arraste, treino completo, recuperação de falha no download do motor e preservação do modo local. Essa amostra não comprova a cobertura de toda a árvore do jogo.
 
 A validação de entrada é estrutural: verifica formato, limites, coerência básica de reservas e peças visíveis e, no perfil sem passes, a alternância de turnos. A prova completa de alcançabilidade de uma posição arbitrária depende da futura enumeração dos estados. Uma recomendação ótima garante vitória apenas quando a posição admite vitória forçada no perfil selecionado.
 

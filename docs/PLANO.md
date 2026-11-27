@@ -58,6 +58,7 @@ Critério de conclusão: cada estado e ação legal possuem resultado exato; a c
 - [x] Oferecer treino contra o assistente como jogador 1 ou 2, com respostas automáticas.
 - [x] Salvar configuração, posição e histórico no navegador e restaurar após atualizar.
 - [x] Disponibilizar consultas pelo motor C++ local, com cache de 256 posições no servidor.
+- [x] Disponibilizar a mesma interface no GitHub Pages, com motor WebAssembly em worker e cache de 256 resultados no navegador, preservando o modo local.
 - [ ] Carregar a base localmente para consultas durante a partida.
 - [x] Medir o tempo entre aplicar uma colocação e exibir a recomendação seguinte, incluindo renderização, em consultas aquecidas.
 - [ ] Medir carregamento e todas as classes de consulta em diferentes aparelhos.
